@@ -1,0 +1,172 @@
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+    volumes:
+      - ${CONFIG_PATH:-./config}/jellyfin:/config
+      - ${DATA_PATH}:/media
+    ports:
+      - "8097:8096"
+      - "8921:8920"
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "44"
+      - "109"
+    restart: unless-stopped
+
+  yamtrack:
+    image: ghcr.io/fuzzygrim/yamtrack:latest
+    container_name: yamtrack
+    depends_on:
+      - redis
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+      - SECRET=${SECRET}
+      - REDIS_URL=redis://redis:6379
+      - URLS=${URLS:-http://192.168.1.150:8001}
+      - TMDB_LANG=ru
+    volumes:
+      - ${CONFIG_PATH:-./config}/yamtrack:/yamtrack/db
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    container_name: yamtrack-redis
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+    volumes:
+      - ${CONFIG_PATH:-./config}/radarr:/config
+      - ${DATA_PATH}:/data
+    ports:
+      - "7878:7878"
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+    volumes:
+      - ${CONFIG_PATH:-./config}/sonarr:/config
+      - ${DATA_PATH}:/data
+    ports:
+      - "8989:8989"
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+    volumes:
+      - ${CONFIG_PATH:-./config}/prowlarr:/config
+    ports:
+      - "9696:9696"
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+      - WEBUI_PORT=8080
+    volumes:
+      - ${CONFIG_PATH:-./config}/qbittorrent:/config
+      - ${DOWNLOADS_PATH}:/data/downloads
+    ports:
+      - "8080:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+    restart: unless-stopped
+
+  yamtrack-sync:
+    image: python:3.15-slim
+    container_name: yamtrack-sync
+    restart: unless-stopped
+    depends_on:
+      - yamtrack
+      - radarr
+      - sonarr
+    environment:
+      - TZ=Asia/Jerusalem
+      - YAMTRACK_DB=/yamtrack/db/db.sqlite3
+      - RADARR_URL=http://radarr:7878
+      - RADARR_API_KEY=${RADARR_API_KEY}
+      - SONARR_URL=http://sonarr:8989
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      - SYNC_INTERVAL=300
+    volumes:
+      - ./sync.py:/app/sync.py:ro
+      - ${CONFIG_PATH:-./config}/yamtrack:/yamtrack/db:ro
+    command: sh -c "pip install -q requests && python -u /app/sync.py"
+
+  suggestarr:
+    image: ciuse99/suggestarr:latest
+    container_name: suggestarr
+    environment:
+      - TZ=Asia/Jerusalem
+      - SUGGESTARR_PORT=5000
+      - LOG_LEVEL=INFO
+    volumes:
+      - ${CONFIG_PATH:-./config}/suggestarr:/app/config/config_files
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  suggestarr-history:
+    image: python:3.15-slim
+    container_name: suggestarr-history
+    restart: unless-stopped
+    depends_on:
+      - suggestarr
+    environment:
+      - TZ=Asia/Jerusalem
+      - YAMTRACK_DB=/yamtrack/db/db.sqlite3
+      - SUGGESTARR_DB=/suggestarr/requests.db
+      - SYNC_HOUR=22
+    volumes:
+      - ./suggestarr_history.py:/app/suggestarr_history.py:ro
+      - ${CONFIG_PATH:-./config}/yamtrack:/yamtrack/db
+      - ${CONFIG_PATH:-./config}/suggestarr:/suggestarr
+    command: python -u /app/suggestarr_history.py
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=Asia/Jerusalem
+    ports:
+      - "8191:8191"
+    restart: unless-stopped
+
+volumes:
+  redis_data:

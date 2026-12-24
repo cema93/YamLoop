@@ -1,0 +1,19 @@
+# Secrets and local settings
+.env
+
+# Live service data: databases, passwords, API keys, download history
+config/
+cache/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs and SQLite leftovers
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
