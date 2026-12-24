@@ -237,7 +237,7 @@ docker compose -f compose.yml --env-file .env up -d yamtrack-sync
 - `cache/`
 - `__pycache__/`
 
-Для GitHub достаточно файлов запуска и скриптов: `compose.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, тесты, `.github/workflows/test.yml`, `.github/dependabot.yml` и этот README. Живой `config/suggestarr/config.yaml` на сервере содержит ключи и адреса, его тоже не публикуйте.
+Для GitHub достаточно файлов запуска и скриптов: `compose.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, тесты, `.github/workflows/test.yml`, `.github/dependabot.yml`, `LICENSE` и этот README. Живой `config/suggestarr/config.yaml` на сервере содержит ключи и адреса, его тоже не публикуйте.
 
 ### Тесты
 
@@ -261,6 +261,10 @@ docker compose -f compose.yml --env-file .env up -d
 ```
 
 Не запускайте `Radarr --version` или `Sonarr --version` внутри уже работающего контейнера: так стартует второй экземпляр приложения.
+
+### Лицензия
+
+Проект распространяется по лицензии MIT. Текст — в файле [LICENSE](LICENSE).
 
 ---
 
@@ -475,7 +479,7 @@ Do not put live server data in the repository:
 - `cache/`
 - `__pycache__/`
 
-A GitHub copy only needs the start files and scripts: `compose.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, the tests, `.github/workflows/test.yml`, `.github/dependabot.yml`, and this README. The live `config/suggestarr/config.yaml` on the server contains keys and addresses. Do not publish it.
+A GitHub copy only needs the start files and scripts: `compose.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, the tests, `.github/workflows/test.yml`, `.github/dependabot.yml`, `LICENSE`, and this README. The live `config/suggestarr/config.yaml` on the server contains keys and addresses. Do not publish it.
 
 ### Tests
 
@@ -499,3 +503,7 @@ docker compose -f compose.yml --env-file .env up -d
 ```
 
 Do not run `Radarr --version` or `Sonarr --version` inside a container that is already running. That starts a second copy of the application.
+
+### License
+
+This project is released under the MIT License. See [LICENSE](LICENSE).
