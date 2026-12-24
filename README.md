@@ -1,4 +1,4 @@
-# Video
+# YamLoop
 
 [Русский](#русский) · [English](#english)
 
@@ -28,7 +28,7 @@ flowchart LR
 
 ## Русский
 
-Готовый Docker-стек для домашней библиотеки фильмов и сериалов: поиск и загрузка, учёт просмотров, рекомендации и просмотр в браузере или в приложении Jellyfin.
+YamLoop — готовый Docker-стек для домашней библиотеки фильмов и сериалов: поиск и загрузка, учёт просмотров, рекомендации и просмотр в браузере или в приложении Jellyfin.
 
 Стек рассчитан на личную библиотеку. Храните и раздавайте только то, на что у вас есть право.
 
@@ -270,7 +270,7 @@ docker compose -f compose.yml --env-file .env up -d
 
 ## English
 
-A Docker stack for a home movie and TV library: search and download, watch tracking, recommendations, and playback in Jellyfin.
+YamLoop is a Docker stack for a home movie and TV library: search and download, watch tracking, recommendations, and playback in Jellyfin.
 
 The stack is meant for a personal library. Store and share only media you have the right to keep.
 
