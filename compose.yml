@@ -151,6 +151,7 @@ services:
       - TZ=Asia/Jerusalem
       - YAMTRACK_DB=/yamtrack/db/db.sqlite3
       - SUGGESTARR_DB=/suggestarr/requests.db
+      - YAMTRACK_USER=${YAMTRACK_USER}
       - SYNC_HOUR=22
     volumes:
       - ./suggestarr_history.py:/app/suggestarr_history.py:ro

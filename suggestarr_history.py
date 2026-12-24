@@ -20,6 +20,7 @@ SUGGESTARR_DB = os.getenv("SUGGESTARR_DB", "/suggestarr/requests.db")
 PLAN_STATE = Path(os.getenv("PLAN_STATE", "/suggestarr/yamtrack-planned.json"))
 TZ = ZoneInfo(os.getenv("TZ", "Asia/Jerusalem"))
 SYNC_HOUR = int(os.getenv("SYNC_HOUR", "22"))
+YAMTRACK_USER = os.getenv("YAMTRACK_USER", "").strip()
 APPROVED = ("queued", "submitting", "submitted")
 
 QUERIES = (
@@ -155,8 +156,14 @@ def sync():
 
 
 def yamtrack_user(db):
-    row = db.execute("SELECT id FROM users_user WHERE username = 'cema93'").fetchone()
-    return row[0] if row else 1
+    if YAMTRACK_USER:
+        row = db.execute(
+            "SELECT id FROM users_user WHERE username = ?",
+            (YAMTRACK_USER,),
+        ).fetchone()
+        if row:
+            return row[0]
+    return 1
 
 
 def suggestion_label(db, tmdb_id, media_type):

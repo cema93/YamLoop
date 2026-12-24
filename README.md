@@ -36,7 +36,7 @@
 6. Раздача просмотренного получает метку «можно удалять». Когда рейтинг раздачи достигает 2, удаляются торрент и обе жёсткие ссылки: файл в загрузках и файл в библиотеке.
 7. SuggestArr не отправляет рекомендацию в загрузку, пока её не подтвердят. Каждый день в 22:00 `suggestarr-history` переносит историю Yamtrack в SuggestArr. Просмотренное больше не предлагается, но может быть источником похожих рекомендаций. Брошенное и недосмотренное запоминается как уже известное и не используется как основа новых рекомендаций. Подтверждённая рекомендация записывается в Yamtrack как «планирую», если такой записи ещё нет.
 
-Перенос подтверждений SuggestArr ищет пользователя Yamtrack `cema93` и, если его нет, использует id `1`.
+Перенос подтверждений SuggestArr ищет пользователя Yamtrack из `YAMTRACK_USER`. Если переменная пустая или такого имени нет, используется id `1`.
 
 ### Что нужно
 
@@ -113,11 +113,12 @@ URLS=http://localhost:8001
 CONFIG_PATH=./config
 DATA_PATH=D:/Media
 DOWNLOADS_PATH=D:/Media/downloads
+YAMTRACK_USER=
 RADARR_API_KEY=
 SONARR_API_KEY=
 ```
 
-`SECRET` нужен Yamtrack. Ключи Radarr и Sonarr на этом шаге можно оставить пустыми.
+`SECRET` нужен Yamtrack. В `YAMTRACK_USER` укажите имя пользователя Yamtrack, которому SuggestArr будет записывать подтверждённые рекомендации. Ключи Radarr и Sonarr на этом шаге можно оставить пустыми.
 
 5. Если на компьютере нет `/dev/dri`, Jellyfin не стартует. В `compose.yml` у сервиса `jellyfin` удалите блоки `devices` и `group_add`. На Linux при необходимости замените `PUID` и `PGID` на вывод команд `id -u` и `id -g`, а `TZ` на свой часовой пояс.
 
@@ -171,6 +172,7 @@ cp .env.example .env
 | --- | --- |
 | `SECRET` | Секретный ключ Yamtrack |
 | `URLS` | Публичный адрес Yamtrack, например `http://ХОСТ:8001` |
+| `YAMTRACK_USER` | Имя пользователя Yamtrack для подтверждённых рекомендаций SuggestArr |
 | `RADARR_API_KEY` | Ключ API Radarr, его берёт `yamtrack-sync` |
 | `SONARR_API_KEY` | Ключ API Sonarr, его берёт `yamtrack-sync` |
 | `CONFIG_PATH` | Папка конфигурации на хосте |
@@ -272,7 +274,7 @@ The stack is meant for a personal library. Store and share only media you have t
 6. The matching download is tagged `можно удалять`. When its ratio reaches 2, the torrent and both hardlinked copies are deleted: the download file and the library file.
 7. SuggestArr does not send a recommendation to download until it is approved. Every day at 22:00, `suggestarr-history` copies Yamtrack history into SuggestArr. Completed titles are not recommended again, but they can still seed similar titles. Dropped and unfinished titles are remembered as already known and are not used as the source of new suggestions. An approved recommendation is written to Yamtrack as Planning when that title is not already tracked.
 
-SuggestArr approval import looks up the Yamtrack user `cema93` and falls back to id `1`.
+SuggestArr approval import looks up the Yamtrack user named in `YAMTRACK_USER`. If that variable is empty or the user is missing, it uses id `1`.
 
 ### Requirements
 
@@ -349,11 +351,12 @@ URLS=http://localhost:8001
 CONFIG_PATH=./config
 DATA_PATH=D:/Media
 DOWNLOADS_PATH=D:/Media/downloads
+YAMTRACK_USER=
 RADARR_API_KEY=
 SONARR_API_KEY=
 ```
 
-Yamtrack needs `SECRET`. Radarr and Sonarr keys can stay empty at this step.
+Yamtrack needs `SECRET`. Set `YAMTRACK_USER` to the Yamtrack username that should receive approved SuggestArr recommendations. Radarr and Sonarr keys can stay empty at this step.
 
 5. If the computer has no `/dev/dri`, Jellyfin will not start. In `compose.yml`, remove the `devices` and `group_add` blocks from the `jellyfin` service. On Linux, set `PUID` and `PGID` to the output of `id -u` and `id -g` if needed, and set `TZ` to your timezone.
 
@@ -407,6 +410,7 @@ Fill in `.env`:
 | --- | --- |
 | `SECRET` | Yamtrack secret key |
 | `URLS` | Public Yamtrack URL, for example `http://HOST:8001` |
+| `YAMTRACK_USER` | Yamtrack username that receives approved SuggestArr recommendations |
 | `RADARR_API_KEY` | Radarr API key used by `yamtrack-sync` |
 | `SONARR_API_KEY` | Sonarr API key used by `yamtrack-sync` |
 | `CONFIG_PATH` | Host configuration folder |

@@ -99,7 +99,7 @@ def yamtrack_db(tmp_path):
     path = tmp_path / "yamtrack.sqlite3"
     with sqlite3.connect(path) as con:
         con.executescript(YAMTRACK_SCHEMA)
-        con.execute("INSERT INTO users_user (id, username) VALUES (1, 'cema93')")
+        con.execute("INSERT INTO users_user (id, username) VALUES (1, 'owner')")
     return path
 
 

@@ -146,11 +146,18 @@ def test_plan_approved_does_not_duplicate_existing_title(
     assert status == "Completed"
 
 
-def test_yamtrack_user_falls_back_to_first_id(yamtrack_db):
+def test_yamtrack_user_uses_configured_username(yamtrack_db, monkeypatch):
+    monkeypatch.setattr(history, "YAMTRACK_USER", "viewer")
     with sqlite3.connect(yamtrack_db) as con:
-        con.execute("UPDATE users_user SET username = 'other'")
+        con.execute("INSERT INTO users_user (id, username) VALUES (7, 'viewer')")
+        assert history.yamtrack_user(con) == 7
+
+
+def test_yamtrack_user_falls_back_to_first_id(yamtrack_db, monkeypatch):
+    with sqlite3.connect(yamtrack_db) as con:
+        monkeypatch.setattr(history, "YAMTRACK_USER", "missing")
         assert history.yamtrack_user(con) == 1
-        con.execute("UPDATE users_user SET username = 'cema93'")
+        monkeypatch.setattr(history, "YAMTRACK_USER", "")
         assert history.yamtrack_user(con) == 1
 
 

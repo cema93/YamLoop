@@ -191,7 +191,7 @@ def test_compose_and_env_example(project_root):
     ):
         assert f"  {service}:" in compose
     example = (project_root / ".env.example").read_text(encoding="utf-8")
-    for key in ("SECRET=", "RADARR_API_KEY=", "SONARR_API_KEY=", "DATA_PATH="):
+    for key in ("SECRET=", "YAMTRACK_USER=", "RADARR_API_KEY=", "SONARR_API_KEY=", "DATA_PATH="):
         assert key in example
     gitignore = (project_root / ".gitignore").read_text(encoding="utf-8")
     assert ".env" in gitignore
