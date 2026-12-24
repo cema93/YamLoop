@@ -11,7 +11,7 @@ def test_python_scripts_parse(project_root):
 
 
 def test_compose_file_structure(project_root):
-    data = yaml.safe_load((project_root / "video.yml").read_text(encoding="utf-8"))
+    data = yaml.safe_load((project_root / "compose.yml").read_text(encoding="utf-8"))
     services = data["services"]
     assert "yamtrack-sync" in services
     assert services["yamtrack-sync"]["volumes"][0].startswith("./sync.py:")
@@ -19,6 +19,13 @@ def test_compose_file_structure(project_root):
     assert "redis_data" in data["volumes"]
     ports = {port.split(":")[0] for service in services.values() for port in service.get("ports", [])}
     assert {"8097", "8001", "7878", "8989", "8080", "5000"} <= ports
+
+
+def test_dependabot_covers_actions_pip_and_compose(project_root):
+    data = yaml.safe_load((project_root / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
+    ecosystems = {item["package-ecosystem"] for item in data["updates"]}
+    assert ecosystems == {"github-actions", "pip", "docker-compose"}
+    assert (project_root / "compose.yml").is_file()
 
 
 def test_workflow_runs_on_push_and_pull_request(project_root):

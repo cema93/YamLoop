@@ -179,7 +179,7 @@ def test_movie_download_hashes_from_history_and_queue():
 
 
 def test_compose_and_env_example(project_root):
-    compose = (project_root / "video.yml").read_text(encoding="utf-8")
+    compose = (project_root / "compose.yml").read_text(encoding="utf-8")
     for service in (
         "jellyfin",
         "yamtrack",

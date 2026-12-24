@@ -45,13 +45,13 @@
 - Ключ TMDB для Yamtrack и SuggestArr
 - Для аппаратного транскодирования Jellyfin — устройство `/dev/dri`
 
-Папки на диске задаются в `.env`, сам `video.yml` от конкретной машины не зависит:
+Папки на диске задаются в `.env`, сам `compose.yml` от конкретной машины не зависит:
 
 - `CONFIG_PATH` — конфигурация сервисов, по умолчанию `./config`
 - `DATA_PATH` — корень библиотеки
 - `DOWNLOADS_PATH` — каталог загрузок
 
-Часовой пояс, `PUID`/`PGID` и порт Jellyfin `8097` пока записаны в `video.yml`. На другой машине их при необходимости меняют там же. Если нет `/dev/dri`, уберите у Jellyfin `devices` и `group_add`.
+Часовой пояс, `PUID`/`PGID` и порт Jellyfin `8097` пока записаны в `compose.yml`. На другой машине их при необходимости меняют там же. Если нет `/dev/dri`, уберите у Jellyfin `devices` и `group_add`.
 
 Пример для домашнего компьютера:
 
@@ -119,18 +119,18 @@ SONARR_API_KEY=
 
 `SECRET` нужен Yamtrack. Ключи Radarr и Sonarr на этом шаге можно оставить пустыми.
 
-5. Если на компьютере нет `/dev/dri`, Jellyfin не стартует. В `video.yml` у сервиса `jellyfin` удалите блоки `devices` и `group_add`. На Linux при необходимости замените `PUID` и `PGID` на вывод команд `id -u` и `id -g`, а `TZ` на свой часовой пояс.
+5. Если на компьютере нет `/dev/dri`, Jellyfin не стартует. В `compose.yml` у сервиса `jellyfin` удалите блоки `devices` и `group_add`. На Linux при необходимости замените `PUID` и `PGID` на вывод команд `id -u` и `id -g`, а `TZ` на свой часовой пояс.
 
 6. Запустите стек:
 
 ```bash
-docker compose -f video.yml --env-file .env up -d
+docker compose -f compose.yml --env-file .env up -d
 ```
 
 7. Проверьте, что контейнеры работают:
 
 ```bash
-docker compose -f video.yml --env-file .env ps
+docker compose -f compose.yml --env-file .env ps
 ```
 
 Откройте в браузере:
@@ -156,7 +156,7 @@ docker logs qbittorrent
 Остановить стек:
 
 ```bash
-docker compose -f video.yml --env-file .env down
+docker compose -f compose.yml --env-file .env down
 ```
 
 ### Запуск
@@ -180,7 +180,7 @@ cp .env.example .env
 Ключи Radarr и Sonarr появляются только после первого входа в эти сервисы. Сначала можно поднять стек без них, затем вписать ключи и пересоздать `yamtrack-sync`.
 
 ```bash
-docker compose -f video.yml --env-file .env up -d
+docker compose -f compose.yml --env-file .env up -d
 ```
 
 Конфигурация сервисов сохраняется в `CONFIG_PATH`. Этот каталог создаётся при первом запуске.
@@ -197,7 +197,7 @@ docker compose -f video.yml --env-file .env up -d
 8. Впишите ключи API Radarr и Sonarr в `.env` и выполните:
 
 ```bash
-docker compose -f video.yml --env-file .env up -d yamtrack-sync
+docker compose -f compose.yml --env-file .env up -d yamtrack-sync
 ```
 
 `yamtrack-sync` берёт первую корневую папку и первый профиль качества Radarr и Sonarr. Если папок или профилей несколько, нужные должны стоять первыми.
@@ -213,23 +213,27 @@ docker compose -f video.yml --env-file .env up -d yamtrack-sync
 - `cache/`
 - `__pycache__/`
 
-Для GitHub достаточно файлов запуска и скриптов: `video.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, тесты, `.github/workflows/test.yml` и этот README. Живой `config/suggestarr/config.yaml` на сервере содержит ключи и адреса, его тоже не публикуйте.
+Для GitHub достаточно файлов запуска и скриптов: `compose.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, тесты, `.github/workflows/test.yml`, `.github/dependabot.yml` и этот README. Живой `config/suggestarr/config.yaml` на сервере содержит ключи и адреса, его тоже не публикуйте.
 
 ### Тесты
 
-При каждом push и pull request GitHub Actions запускает unit-тесты скриптов и проверяет `video.yml`. Локально:
+При каждом push и pull request GitHub Actions запускает unit-тесты скриптов и проверяет Compose. Локально:
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-docker compose -f video.yml --env-file .env.example config --quiet
+docker compose -f compose.yml --env-file .env.example config --quiet
 ```
+
+### Dependabot
+
+Раз в неделю Dependabot проверяет GitHub Actions, Python-пакеты из `requirements-dev.txt` и образы в `compose.yml` и открывает pull request с обновлениями.
 
 ### Обновление
 
 ```bash
-docker compose -f video.yml --env-file .env pull
-docker compose -f video.yml --env-file .env up -d
+docker compose -f compose.yml --env-file .env pull
+docker compose -f compose.yml --env-file .env up -d
 ```
 
 Не запускайте `Radarr --version` или `Sonarr --version` внутри уже работающего контейнера: так стартует второй экземпляр приложения.
@@ -277,13 +281,13 @@ SuggestArr approval import looks up the Yamtrack user `cema93` and falls back to
 - A TMDB API key for Yamtrack and SuggestArr
 - `/dev/dri` if Jellyfin should transcode on the GPU
 
-Host folders are set in `.env`. `video.yml` itself is not tied to one machine:
+Host folders are set in `.env`. `compose.yml` itself is not tied to one machine:
 
 - `CONFIG_PATH` — service configuration, default `./config`
 - `DATA_PATH` — library root
 - `DOWNLOADS_PATH` — download directory
 
-Timezone, `PUID`/`PGID`, and Jellyfin port `8097` are still written in `video.yml`. Change them there if another machine needs different values. If there is no `/dev/dri`, remove the Jellyfin `devices` and `group_add` entries.
+Timezone, `PUID`/`PGID`, and Jellyfin port `8097` are still written in `compose.yml`. Change them there if another machine needs different values. If there is no `/dev/dri`, remove the Jellyfin `devices` and `group_add` entries.
 
 Example for a home PC:
 
@@ -351,18 +355,18 @@ SONARR_API_KEY=
 
 Yamtrack needs `SECRET`. Radarr and Sonarr keys can stay empty at this step.
 
-5. If the computer has no `/dev/dri`, Jellyfin will not start. In `video.yml`, remove the `devices` and `group_add` blocks from the `jellyfin` service. On Linux, set `PUID` and `PGID` to the output of `id -u` and `id -g` if needed, and set `TZ` to your timezone.
+5. If the computer has no `/dev/dri`, Jellyfin will not start. In `compose.yml`, remove the `devices` and `group_add` blocks from the `jellyfin` service. On Linux, set `PUID` and `PGID` to the output of `id -u` and `id -g` if needed, and set `TZ` to your timezone.
 
 6. Start the stack:
 
 ```bash
-docker compose -f video.yml --env-file .env up -d
+docker compose -f compose.yml --env-file .env up -d
 ```
 
 7. Check that the containers are running:
 
 ```bash
-docker compose -f video.yml --env-file .env ps
+docker compose -f compose.yml --env-file .env ps
 ```
 
 Open these addresses:
@@ -388,7 +392,7 @@ If a port is already taken, change only the left number in that service `ports` 
 Stop the stack:
 
 ```bash
-docker compose -f video.yml --env-file .env down
+docker compose -f compose.yml --env-file .env down
 ```
 
 ### Start
@@ -412,7 +416,7 @@ Fill in `.env`:
 Radarr and Sonarr API keys exist only after the first login to those apps. You can start the stack without them, then add the keys and recreate `yamtrack-sync`.
 
 ```bash
-docker compose -f video.yml --env-file .env up -d
+docker compose -f compose.yml --env-file .env up -d
 ```
 
 Service configuration is stored in `CONFIG_PATH`. That directory is created on first start.
@@ -429,7 +433,7 @@ Service configuration is stored in `CONFIG_PATH`. That directory is created on f
 8. Put the Radarr and Sonarr API keys in `.env` and run:
 
 ```bash
-docker compose -f video.yml --env-file .env up -d yamtrack-sync
+docker compose -f compose.yml --env-file .env up -d yamtrack-sync
 ```
 
 `yamtrack-sync` uses the first root folder and the first quality profile in Radarr and Sonarr. If you have more than one, the ones you want must be first.
@@ -445,23 +449,27 @@ Do not put live server data in the repository:
 - `cache/`
 - `__pycache__/`
 
-A GitHub copy only needs the start files and scripts: `video.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, the tests, `.github/workflows/test.yml`, and this README. The live `config/suggestarr/config.yaml` on the server contains keys and addresses. Do not publish it.
+A GitHub copy only needs the start files and scripts: `compose.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, the tests, `.github/workflows/test.yml`, `.github/dependabot.yml`, and this README. The live `config/suggestarr/config.yaml` on the server contains keys and addresses. Do not publish it.
 
 ### Tests
 
-On every push and pull request, GitHub Actions runs the script unit tests and checks `video.yml`. Locally:
+On every push and pull request, GitHub Actions runs the script unit tests and checks Compose. Locally:
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-docker compose -f video.yml --env-file .env.example config --quiet
+docker compose -f compose.yml --env-file .env.example config --quiet
 ```
+
+### Dependabot
+
+Once a week Dependabot checks GitHub Actions, Python packages from `requirements-dev.txt`, and images in `compose.yml`, then opens a pull request with updates.
 
 ### Update
 
 ```bash
-docker compose -f video.yml --env-file .env pull
-docker compose -f video.yml --env-file .env up -d
+docker compose -f compose.yml --env-file .env pull
+docker compose -f compose.yml --env-file .env up -d
 ```
 
 Do not run `Radarr --version` or `Sonarr --version` inside a container that is already running. That starts a second copy of the application.

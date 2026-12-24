@@ -1,5 +1,6 @@
 # Secrets and local settings
 .env
+video.yml
 
 # Live service data: databases, passwords, API keys, download history
 config/
