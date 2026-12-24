@@ -2,6 +2,28 @@
 
 [Русский](#русский) · [English](#english)
 
+```mermaid
+flowchart LR
+  yamtrack[Yamtrack]
+  sync[yamtrack-sync]
+  arr[Radarr / Sonarr]
+  qbit[qBittorrent]
+  jellyfin[Jellyfin]
+  cleanup[Auto-cleanup]
+  history[suggestarr-history]
+  suggest[SuggestArr]
+
+  yamtrack -->|Planning / Watching| sync
+  sync --> arr
+  arr --> qbit
+  qbit -->|library| jellyfin
+  yamtrack -->|Completed| sync
+  sync -->|ratio 2+| cleanup
+  yamtrack --> history
+  history --> suggest
+  suggest -->|approved| yamtrack
+```
+
 ---
 
 ## Русский
