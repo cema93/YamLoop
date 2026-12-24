@@ -213,7 +213,17 @@ docker compose -f video.yml --env-file .env up -d yamtrack-sync
 - `cache/`
 - `__pycache__/`
 
-Для GitHub достаточно файлов запуска и скриптов: `video.yml`, `.env.example`, `sync.py`, `suggestarr_history.py` и этот README. Живой `config/suggestarr/config.yaml` на сервере содержит ключи и адреса, его тоже не публикуйте.
+Для GitHub достаточно файлов запуска и скриптов: `video.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, тесты, `.github/workflows/test.yml` и этот README. Живой `config/suggestarr/config.yaml` на сервере содержит ключи и адреса, его тоже не публикуйте.
+
+### Тесты
+
+При каждом push и pull request GitHub Actions запускает unit-тесты скриптов и проверяет `video.yml`. Локально:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+docker compose -f video.yml --env-file .env.example config --quiet
+```
 
 ### Обновление
 
@@ -435,7 +445,17 @@ Do not put live server data in the repository:
 - `cache/`
 - `__pycache__/`
 
-A GitHub copy only needs the start files and scripts: `video.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, and this README. The live `config/suggestarr/config.yaml` on the server contains keys and addresses. Do not publish it.
+A GitHub copy only needs the start files and scripts: `video.yml`, `.env.example`, `sync.py`, `suggestarr_history.py`, the tests, `.github/workflows/test.yml`, and this README. The live `config/suggestarr/config.yaml` on the server contains keys and addresses. Do not publish it.
+
+### Tests
+
+On every push and pull request, GitHub Actions runs the script unit tests and checks `video.yml`. Locally:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+docker compose -f video.yml --env-file .env.example config --quiet
+```
 
 ### Update
 

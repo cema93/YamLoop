@@ -8,6 +8,7 @@ cache/
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Logs and SQLite leftovers
 *.log
