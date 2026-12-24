@@ -128,6 +128,29 @@ services:
       - ${CONFIG_PATH:-./config}/yamtrack:/yamtrack/db:ro
     command: sh -c "pip install -q requests && python -u /app/sync.py"
 
+  title-aliases:
+    image: python:3.15-slim
+    container_name: title-aliases
+    restart: unless-stopped
+    depends_on:
+      - yamtrack
+      - radarr
+      - sonarr
+    environment:
+      - TZ=Asia/Jerusalem
+      - YAMTRACK_DB=/yamtrack/db/db.sqlite3
+      - SONARR_DB=/sonarr/sonarr.db
+      - RADARR_DB=/radarr/radarr.db
+      - SONARR_URL=http://sonarr:8989
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      - SYNC_INTERVAL=300
+    volumes:
+      - ./alias_sync.py:/app/alias_sync.py:ro
+      - ${CONFIG_PATH:-./config}/yamtrack:/yamtrack/db:ro
+      - ${CONFIG_PATH:-./config}/sonarr:/sonarr
+      - ${CONFIG_PATH:-./config}/radarr:/radarr
+    command: python -u /app/alias_sync.py
+
   suggestarr:
     image: ciuse99/suggestarr:latest
     container_name: suggestarr

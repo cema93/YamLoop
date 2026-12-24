@@ -45,6 +45,7 @@ YamLoop — готовый Docker-стек для домашней библио�
 | FlareSolverr | Помогает индексаторам, которым нужна браузерная проверка | 8191 |
 | SuggestArr | Рекомендации с подтверждением перед загрузкой | 5000 |
 | yamtrack-sync | Переносит списки Yamtrack в Radarr и Sonarr | нет |
+| title-aliases | Добавляет русские названия из Yamtrack в поиск Sonarr и Radarr | нет |
 | suggestarr-history | Копирует историю Yamtrack в SuggestArr | нет |
 | Redis | Очередь Yamtrack | нет |
 
@@ -287,6 +288,7 @@ The stack is meant for a personal library. Store and share only media you have t
 | FlareSolverr | Helps indexers that require a browser check | 8191 |
 | SuggestArr | Recommendations that wait for approval before download | 5000 |
 | yamtrack-sync | Copies Yamtrack lists into Radarr and Sonarr | none |
+| title-aliases | Adds Russian Yamtrack titles to Sonarr and Radarr search | none |
 | suggestarr-history | Copies Yamtrack history into SuggestArr | none |
 | Redis | Yamtrack queue | none |
 
