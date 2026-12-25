@@ -21,7 +21,9 @@ SONARR_DB = os.getenv("SONARR_DB", "/sonarr/sonarr.db")
 RADARR_DB = os.getenv("RADARR_DB", "/radarr/radarr.db")
 SONARR_URL = os.getenv("SONARR_URL", "http://sonarr:8989")
 SONARR_API_KEY = os.getenv("SONARR_API_KEY", "")
+TMDB_API = os.getenv("TMDB_API") or os.getenv("TMDB_API_KEY") or ""
 INTERVAL = int(os.getenv("SYNC_INTERVAL", "300"))
+_TMDB_BY_TVDB = {}
 ALIAS_TYPE = "LocalAlias"
 RUSSIAN = 11
 # Same cleanup Sonarr uses for SceneMappings.ParseTerm: drop punctuation,
@@ -55,6 +57,28 @@ def clean_title(title):
     return unicodedata.normalize("NFC", stripped)
 
 
+def tmdb_id_for_tvdb(tvdb_id):
+    """У части карточек Sonarr нет TMDB id, а Yamtrack хранит название по TMDB."""
+    if not TMDB_API or not tvdb_id:
+        return None
+    if tvdb_id in _TMDB_BY_TVDB:
+        return _TMDB_BY_TVDB[tvdb_id]
+    url = (
+        f"https://api.themoviedb.org/3/find/{int(tvdb_id)}"
+        f"?external_source=tvdb_id&api_key={TMDB_API}"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=20) as response:
+            payload = json.load(response)
+    except Exception:
+        print(f"[TMDB] не удалось найти TMDB для TVDB {tvdb_id}")
+        return None
+    results = payload.get("tv_results") or []
+    tmdb_id = results[0].get("id") if results else None
+    _TMDB_BY_TVDB[tvdb_id] = tmdb_id
+    return tmdb_id
+
+
 def yamtrack_titles():
     titles = {"tv": {}, "movie": {}}
     with connect(YAMTRACK_DB, readonly=True) as con:
@@ -84,7 +108,8 @@ def sync_sonarr(titles):
         for tvdb_id, parse_term, title, mapping_type in mappings:
             by_parse.setdefault(parse_term, []).append((tvdb_id, title, mapping_type))
         for tvdb_id, tmdb_id, series_title in series_rows:
-            russian = titles.get(str(tmdb_id or ""))
+            lookup_id = tmdb_id or tmdb_id_for_tvdb(tvdb_id)
+            russian = titles.get(str(lookup_id or ""))
             if not russian or clean_title(russian) == clean_title(series_title):
                 continue
             parse_term = clean_title(russian)

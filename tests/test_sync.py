@@ -35,6 +35,12 @@ def test_show_tmdb_id_falls_back_to_unique_title():
     assert sync.show_tmdb_id({"tmdbId": 0, "title": "Игра престолов"}, by_tmdb, by_title) == 1399
     assert sync.show_tmdb_id({"tmdbId": 0, "title": "Dark"}, by_tmdb, by_title) is None
     assert sync.show_tmdb_id({"tmdbId": 42, "title": "Other"}, by_tmdb, by_title) is None
+    assert sync.show_tmdb_id(
+        {"tmdbId": 0, "tvdbId": 472506, "title": "Secret City"},
+        {318009: "in progress"},
+        {"тайный город": [318009]},
+        {472506: 318009},
+    ) == 318009
 
 
 def test_unmonitor_completed_seasons_only_touches_watched():
@@ -167,6 +173,22 @@ def test_find_sonarr_series_uses_tmdb_then_title():
     assert found["tvdbId"] == 99
 
 
+def test_find_sonarr_series_uses_tvdb_when_tmdb_lookup_misses():
+    headers = {"X-Api-Key": "k"}
+    lookups = [
+        [{"tmdbId": 68126, "tvdbId": 318009, "title": "Norsemen"}],
+        [{"tmdbId": 0, "tvdbId": 472506, "title": "Secret City"}],
+    ]
+    with (
+        patch("sync.TMDB_API", "key"),
+        patch("sync.tmdb_tvdb_id", return_value=472506),
+        patch("sync.sonarr_lookup", side_effect=lookups),
+    ):
+        found = sync.find_sonarr_series(headers, 318009, "Тайный город")
+    assert found["tvdbId"] == 472506
+    assert found["title"] == "Secret City"
+
+
 def test_movie_download_hashes_from_history_and_queue():
     records = [
         {"eventType": "grabbed", "data": {"downloadId": "AAA"}},
@@ -191,7 +213,7 @@ def test_compose_and_env_example(project_root):
     ):
         assert f"  {service}:" in compose
     example = (project_root / ".env.example").read_text(encoding="utf-8")
-    for key in ("SECRET=", "YAMTRACK_USER=", "RADARR_API_KEY=", "SONARR_API_KEY=", "DATA_PATH="):
+    for key in ("SECRET=", "YAMTRACK_USER=", "RADARR_API_KEY=", "SONARR_API_KEY=", "TMDB_API=", "DATA_PATH="):
         assert key in example
     gitignore = (project_root / ".gitignore").read_text(encoding="utf-8")
     assert ".env" in gitignore

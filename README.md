@@ -198,6 +198,7 @@ cp .env.example .env
 | `YAMTRACK_USER` | Имя пользователя Yamtrack для подтверждённых рекомендаций SuggestArr |
 | `RADARR_API_KEY` | Ключ API Radarr, его берёт `yamtrack-sync` |
 | `SONARR_API_KEY` | Ключ API Sonarr, его берёт `yamtrack-sync` |
+| `TMDB_API` | Ключ TMDB. Нужен `yamtrack-sync` и `title-aliases`, если у карточки Sonarr нет TMDB id |
 | `CONFIG_PATH` | Папка конфигурации на хосте |
 | `DATA_PATH` | Корень библиотеки на хосте |
 | `DOWNLOADS_PATH` | Папка загрузок на хосте |
@@ -441,6 +442,7 @@ Fill in `.env`:
 | `YAMTRACK_USER` | Yamtrack username that receives approved SuggestArr recommendations |
 | `RADARR_API_KEY` | Radarr API key used by `yamtrack-sync` |
 | `SONARR_API_KEY` | Sonarr API key used by `yamtrack-sync` |
+| `TMDB_API` | TMDB API key. `yamtrack-sync` and `title-aliases` use it when a Sonarr series has no TMDB id |
 | `CONFIG_PATH` | Host configuration folder |
 | `DATA_PATH` | Host library root |
 | `DOWNLOADS_PATH` | Host download folder |

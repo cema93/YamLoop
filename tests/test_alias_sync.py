@@ -79,6 +79,45 @@ def test_sync_adds_russian_series_and_movie_titles(yamtrack_db, tmp_path, monkey
     assert row == ("Я - легенда", "ялегенда", 11)
 
 
+def test_sync_adds_alias_when_sonarr_has_no_tmdb_id(yamtrack_db, tmp_path, monkeypatch):
+    with connect(yamtrack_db) as con:
+        add_item(con, "tv", "Тайный город", 318009)
+        con.commit()
+
+    sonarr_db = tmp_path / "sonarr.db"
+    with sqlite3.connect(sonarr_db) as con:
+        con.executescript(
+            """
+            CREATE TABLE Series (TvdbId INTEGER, TmdbId INTEGER, Title TEXT);
+            CREATE TABLE SceneMappings (
+                Id INTEGER PRIMARY KEY,
+                TvdbId INTEGER NOT NULL,
+                SeasonNumber INTEGER,
+                SearchTerm TEXT NOT NULL,
+                ParseTerm TEXT NOT NULL,
+                Title TEXT,
+                Type TEXT,
+                SceneSeasonNumber INTEGER,
+                FilterRegex TEXT,
+                SceneOrigin TEXT,
+                SearchMode INTEGER,
+                Comment TEXT
+            );
+            INSERT INTO Series (TvdbId, TmdbId, Title) VALUES (472506, 0, 'Secret City');
+            """
+        )
+
+    monkeypatch.setattr(alias_sync, "YAMTRACK_DB", str(yamtrack_db))
+    monkeypatch.setattr(alias_sync, "SONARR_DB", str(sonarr_db))
+    monkeypatch.setattr(alias_sync, "tmdb_id_for_tvdb", lambda tvdb_id: 318009)
+
+    titles = alias_sync.yamtrack_titles()
+    assert alias_sync.sync_sonarr(titles["tv"]) == 1
+    with sqlite3.connect(sonarr_db) as con:
+        row = con.execute("SELECT Title, ParseTerm, Type FROM SceneMappings").fetchone()
+    assert row == ("Тайный город", "таиныигород", "LocalAlias")
+
+
 def test_sync_rewrites_stale_parse_term(yamtrack_db, tmp_path, monkeypatch):
     with connect(yamtrack_db) as con:
         add_item(con, "tv", "Полярный", 94947)

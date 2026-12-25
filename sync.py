@@ -19,7 +19,9 @@ RADARR_URL = os.getenv("RADARR_URL", "http://radarr:7878")
 RADARR_API_KEY = os.getenv("RADARR_API_KEY")
 SONARR_URL = os.getenv("SONARR_URL", "http://sonarr:8989")
 SONARR_API_KEY = os.getenv("SONARR_API_KEY")
+TMDB_API = os.getenv("TMDB_API") or os.getenv("TMDB_API_KEY") or ""
 INTERVAL = int(os.getenv("SYNC_INTERVAL", 300))
+_TVDB_CACHE = {}
 QBIT_URL = os.getenv("QBITTORRENT_URL", "http://qbittorrent:8080")
 DELETE_TAG = "можно удалять"
 MIN_SHARE_RATIO = 2.0
@@ -231,6 +233,36 @@ def norm_title(title):
 def sonarr_lookup(headers, term):
     return api_list(f"{SONARR_URL}/api/v3/series/lookup", headers, {"term": term})
 
+def tmdb_tvdb_id(tmdb_id):
+    """TVDB id сериала. У этой версии Sonarr поиск tmdb: часто пустой или попадает в чужой TVDB id."""
+    if not TMDB_API or not tmdb_id:
+        return None
+    if tmdb_id in _TVDB_CACHE:
+        return _TVDB_CACHE[tmdb_id]
+    try:
+        response = requests.get(
+            f"https://api.themoviedb.org/3/tv/{int(tmdb_id)}/external_ids",
+            params={"api_key": TMDB_API},
+            timeout=20,
+        )
+        response.raise_for_status()
+        tvdb_id = response.json().get("tvdb_id")
+    except Exception:
+        print(f"[TMDB] не удалось получить TVDB для {tmdb_id}")
+        return None
+    tvdb_id = int(tvdb_id) if tvdb_id else None
+    _TVDB_CACHE[tmdb_id] = tvdb_id
+    return tvdb_id
+
+def library_series_by_tvdb(library, tmdb_id):
+    tvdb_id = tmdb_tvdb_id(tmdb_id)
+    if not tvdb_id:
+        return None
+    matches = [series for series in library if series.get("tvdbId") == tvdb_id]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
 def local_series_by_title(library, title, tmdb_id):
     """Сериал уже в Sonarr, но у карточки Skyhook нет TMDB id."""
     want = norm_title(title)
@@ -246,11 +278,19 @@ def local_series_by_title(library, title, tmdb_id):
     return None
 
 def find_sonarr_series(headers, tmdb_id, title):
-    """Карточка с тем же TMDB id. Иначе одно точное название, если у TVDB нет TMDB."""
+    """Карточка с тем же TMDB id. Иначе TVDB id из TMDB, затем точное название без TMDB."""
     by_id = sonarr_lookup(headers, f"tmdb:{tmdb_id}")
     match = next((series for series in by_id if series.get("tmdbId") == tmdb_id), None)
     if match:
         return match
+
+    tvdb_id = tmdb_tvdb_id(tmdb_id)
+    if tvdb_id:
+        by_tvdb = sonarr_lookup(headers, f"tvdb:{tvdb_id}")
+        match = next((series for series in by_tvdb if series.get("tvdbId") == tvdb_id), None)
+        if match:
+            print(f"[Sonarr] '{title}' (TMDB:{tmdb_id}) найден по TVDB:{tvdb_id}")
+            return match
 
     by_title = sonarr_lookup(headers, title) if title else []
     match = next((series for series in by_title if series.get("tmdbId") == tmdb_id), None)
@@ -315,16 +355,27 @@ def yamtrack_shows():
             by_title.setdefault(key, []).append(tmdb_id)
     return by_tmdb, by_title
 
-def show_tmdb_id(series, by_tmdb, by_title):
+def show_tmdb_id(series, by_tmdb, by_title, by_tvdb=None):
     tmdb_id = series.get("tmdbId") or 0
     if tmdb_id in by_tmdb:
         return tmdb_id
     if tmdb_id:
         return None
+    mapped = (by_tvdb or {}).get(series.get("tvdbId"))
+    if mapped in by_tmdb:
+        return mapped
     matches = by_title.get(norm_title(series.get("title")), [])
     if len(matches) == 1:
         return matches[0]
     return None
+
+def yamtrack_tvdb_map(by_tmdb):
+    mapping = {}
+    for tmdb_id in by_tmdb:
+        tvdb_id = tmdb_tvdb_id(tmdb_id)
+        if tvdb_id:
+            mapping[tvdb_id] = tmdb_id
+    return mapping
 
 def completed_season_numbers():
     """Номера сезонов со статусом Completed, в том числе у уже досмотренного сериала."""
@@ -483,11 +534,12 @@ def series_download_seasons(headers, series_id, queue):
 
 def unmonitor_watched_series(headers, library):
     by_tmdb, by_title = yamtrack_shows()
+    by_tvdb_ids = yamtrack_tvdb_map(by_tmdb)
     completed_seasons = completed_season_numbers()
     tagger = TorrentTagger()
     queue = load_queue(SONARR_URL, headers)
     for series in library:
-        tmdb_id = show_tmdb_id(series, by_tmdb, by_title)
+        tmdb_id = show_tmdb_id(series, by_tmdb, by_title, by_tvdb_ids)
         if tmdb_id is None:
             continue
         done_seasons = completed_seasons.get(str(tmdb_id), set())
@@ -556,6 +608,8 @@ def sync_sonarr(shows):
         try:
             found = None
             current = by_tmdb.get(tmdb_id)
+            if current is None:
+                current = library_series_by_tvdb(library, tmdb_id)
             if current is None:
                 current = local_series_by_title(library, title, tmdb_id)
             if current is None:
